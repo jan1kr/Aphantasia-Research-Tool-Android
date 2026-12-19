@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://eutils.ncbi.nlm.nih.gov https://api.zotero.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1d2bd8">
+<title>Imagery-Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#14110f;--soft:#5b5a66;--line:#e4e4ec;--band:#1d2bd8;--card:#f6f6fa;--acc:#1d2bd8;
+--c-aphantasie:#1d2bd8;--c-imagery:#a3215a;--c-eyetracking:#0b6e61;--c-training:#b23c0a;--c-moral:#6b3fa0;--c-eeg:#8a6d00}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0e18;--ink:#ecebf5;--soft:#a9a8bb;--line:#252738;--band:#151a6b;--card:#161827;--acc:#9aa4ff;
+--c-aphantasie:#9aa4ff;--c-imagery:#f19bc0;--c-eyetracking:#6fd6c4;--c-training:#ffad80;--c-moral:#c9a8f5;--c-eeg:#f0d060}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{margin:0;font-family:Georgia,"Noto Serif",serif;font-weight:600}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--band);color:#fff;padding-top:env(safe-area-inset-top)}
+.top{padding-block:22px 18px}
+header h1{font-size:clamp(30px,8vw,44px);line-height:1.05}
+header p{margin:6px 0 0;color:#d9dcff;font-size:15px}
+.logo{width:min(72vw,300px);height:auto;display:block}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-bottom:18px}
+#run{background:#fff;color:#1d2bd8;border:0;border-radius:999px;padding:0 20px;min-height:48px;font-weight:600}
+#run:disabled{opacity:.65}
+#stat{color:#d9dcff;font-size:14px}
+#log{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.12);font-size:15px;display:none}
+#log.on{display:block}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;min-height:44px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip b{font-weight:600;color:var(--soft)}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] b{color:var(--bg)}
+.find{display:flex;gap:8px;padding-bottom:12px}
+#q{flex:1;font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
+#only{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:0 12px;min-height:44px;font-size:15px}
+#only[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+main{padding-block:16px 36px}
+.month{font-size:14px;font-weight:600;color:var(--soft);margin:20px 0 10px;font-family:inherit}
+.month:first-child{margin-top:4px}
+.list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border-radius:16px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;border-left:5px solid var(--c)}
+.card.seen{opacity:.8}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--soft);align-items:center}
+.tag{font-weight:600;color:var(--c)}
+.new{background:var(--acc);color:var(--bg);border-radius:6px;padding:1px 7px;font-weight:600}
+.card h3{font-size:18px;line-height:1.3}
+.card h3 a{text-decoration:none}
+.kern{margin:0;font-size:16px;font-weight:600;color:var(--c)}.kern span{font-weight:500;color:var(--soft)}
+details{font-size:15px}
+summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}
+details p{margin:6px 0 0;white-space:pre-line}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600;text-decoration:none}
+.links .go{background:var(--c);color:var(--bg)}
+.links .pm{border:1.5px solid var(--line)}
+.empty{padding:40px 0;color:var(--soft);text-align:center}
+.proj{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px}
+.pchip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 12px;min-height:36px;font-size:14px}
+.pchip.sug{border-color:var(--c)}.pchip:disabled{cursor:default}.zlink{color:var(--acc);font-weight:600;font-size:14px}
+.pchip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.pbox h2{font-size:26px}.hint{color:var(--soft);font-size:15px;margin:6px 0 14px}
+.addp{display:flex;gap:8px;margin-bottom:16px}.addp input{flex:1;font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);color:var(--ink)}
+.addp button,.links button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;font-weight:600}
+.links button.go,.confirm .go{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.pbox{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+.phead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.phead h3{font-size:20px}.phead span{color:var(--soft);font-size:14px}
+.zcols{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;font-size:15px}.zcols label{display:flex;gap:8px;align-items:center;min-height:36px}.zcols input{width:20px;height:20px}
+.pbox ul{margin:10px 0;padding-left:18px;font-size:15px}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:var(--bg)}
+.confirm button{border:1.5px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;background:var(--bg);color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1 class="vh">Aphantasia Research Tool</h1>
+      <img class="logo" src="logo.png" alt="Aphantasia Research Tool" width="640" height="416">
+    </div>
+    <div class="bar">
+      <button id="run" type="button">Nach neuen Studien suchen</button>
+      <span id="stat"></span>
+    </div>
+    <div id="log" role="status" aria-live="polite"></div>
+  </div>
+</header>
+<div class="tools">
+  <div class="wrap">
+    <div class="chips" id="chips" role="group" aria-label="Thema"></div>
+    <div class="find">
+      <input id="q" type="search" placeholder="Suchen: Titel, Journal, Autor …" aria-label="Studien durchsuchen">
+      <button id="only" type="button" aria-pressed="false">Nur neue</button>
+    </div>
+  </div>
+</div>
+<main class="wrap" id="main"><div class="empty">Lade …</div></main>
+<footer><div class="wrap">Quelle: PubMed (NCBI). Die Zeile „Kern“ (→ Wirkung, ↔ Zusammenhang) wird nur gezeigt, wenn der Titel sie eindeutig hergibt, und kann trotzdem danebenliegen. Maßgeblich ist immer das Paper. Die App speichert nur auf diesem Gerät. Sie sendet Suchanfragen an PubMed und, nur wenn du Zotero verbindest und eine Studie losschickst, diese Studie an deine Zotero-Bibliothek.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
